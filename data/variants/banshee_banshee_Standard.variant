@@ -1,7 +1,7 @@
 {
     "displayName": "Standard",
-    "fluxCapacitors": 20,
-    "fluxVents": 20,
+    "fluxCapacitors": 15,
+    "fluxVents": 15,
     "goalVariant": true,
     "hullId": "banshee_banshee",
     "hullMods": [],
