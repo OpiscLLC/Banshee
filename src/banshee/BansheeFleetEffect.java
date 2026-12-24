@@ -14,6 +14,7 @@ public class BansheeFleetEffect implements EveryFrameScript {
     private static final String HULL = "banshee_banshee";
 
     private static final float BURN_PER_BANSHEE = 2f;
+    private static final float FUEL_PERCENT_PER_BANSHEE = 12f;
     private static final float[] STEALTH = {0f, 0.12f, 0.24f};
     private static final int PHASE_NEEDED = 10;
     private static final float PHASE_BONUS = 0.10f;
@@ -54,12 +55,15 @@ public class BansheeFleetEffect implements EveryFrameScript {
             fs.getFuelUseHyperMult().unmodify(ID);
 
             float burn = banshees * BURN_PER_BANSHEE;
+            float fuelPct = banshees * FUEL_PERCENT_PER_BANSHEE;
             float mult = 1f;
             if (banshees > 0) {
                 float phaseBonus = (phase >= PHASE_NEEDED) ? PHASE_BONUS : 0f;
                 mult = Math.max(0.1f, 1f - STEALTH[Math.min(banshees, 2)] - phaseBonus);
                 fs.getFleetwideMaxBurnMod().modifyFlat(ID, burn, "Deep phase travel");
                 fs.getDetectedRangeMod().modifyMult(ID, mult, "Deep phase emissions");
+                fs.getFuelUseNormalMult().modifyPercent(ID, fuelPct, "Deep phase emissions");
+                fs.getFuelUseHyperMult().modifyPercent(ID, fuelPct, "Deep phase emissions");
             } else {
                 fs.getFleetwideMaxBurnMod().unmodify(ID);
                 fs.getDetectedRangeMod().unmodify(ID);
@@ -69,6 +73,7 @@ public class BansheeFleetEffect implements EveryFrameScript {
                 lastBanshees = banshees;
                 lastPhase = phase;
                 LOG.info("BANSHEE: [effect] count=" + banshees + ", burn +" + burn
+                        + ", fuel +" + fuelPct + "%"
                         + ", phase " + phase + "/" + total + ", detected range x" + mult);
             }
         } catch (Throwable t) {

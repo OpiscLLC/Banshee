@@ -29,6 +29,7 @@ public class BansheePlugin extends BaseModPlugin {
 
     static final float NPC_BURN_BONUS = 2f;
     static final float NPC_STEALTH_MULT = 0.88f;
+    static final float FUEL_PERCENT_PER_BANSHEE = 12f;
 
     @Override
     public void onApplicationLoad() {
@@ -79,12 +80,18 @@ public class BansheePlugin extends BaseModPlugin {
 
     static void applyBonus(CampaignFleetAPI fleet) {
         if (fleet == null || fleet.isPlayerFleet() || fleet.getFleetData() == null) return;
-        if (countHull(fleet, HULL) > 0) {
+        int n = countHull(fleet, HULL);
+        if (n > 0) {
+            float fuelPct = n * FUEL_PERCENT_PER_BANSHEE;
             fleet.getStats().getFleetwideMaxBurnMod().modifyFlat(FX_ID, NPC_BURN_BONUS, "Deep phase travel");
             fleet.getStats().getDetectedRangeMod().modifyMult(FX_ID, NPC_STEALTH_MULT, "Deep phase emissions");
+            fleet.getStats().getFuelUseNormalMult().modifyPercent(FX_ID, fuelPct, "Deep phase emissions");
+            fleet.getStats().getFuelUseHyperMult().modifyPercent(FX_ID, fuelPct, "Deep phase emissions");
         } else {
             fleet.getStats().getFleetwideMaxBurnMod().unmodify(FX_ID);
             fleet.getStats().getDetectedRangeMod().unmodify(FX_ID);
+            fleet.getStats().getFuelUseNormalMult().unmodify(FX_ID);
+            fleet.getStats().getFuelUseHyperMult().unmodify(FX_ID);
         }
     }
 
@@ -107,10 +114,7 @@ public class BansheePlugin extends BaseModPlugin {
     static int desired(CampaignFleetAPI fleet) {
         if (isZigguratAmbush(fleet)) return 2;
         if (fleet.getFaction() == null || !FACTION.equals(fleet.getFaction().getId())) return 0;
-        // boolean revenant = hasRevenant(fleet);
         boolean phaseHeavy = countPhase(fleet) >= LARGE_PHASE;
-        // if (revenant && phaseHeavy) return 2;
-        // if (revenant || phaseHeavy) return 1;
         if (phaseHeavy) return 1;
         return 0;
     }
@@ -169,7 +173,6 @@ public class BansheePlugin extends BaseModPlugin {
             applyBonus(fleet);
             return;
         }
-        // setCount(fleet, want); // also removed naturally spawned Banshees whenever want was 0
         if (want > have) setCount(fleet, want);
         else fleet.getMemoryWithoutUpdate().set(HANDLED, true, 0f);
         applyBonus(fleet);
