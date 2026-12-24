@@ -10,7 +10,7 @@ public class BansheeHullmod extends BaseHullMod {
         if (index == 1) return "12%";
         if (index == 2) return "24%";
         if (index == 3) return "10%";
-        if (index == 4) return "10";
+        if (index == 4) return "5";
         return null;
     }
 }

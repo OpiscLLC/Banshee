@@ -16,12 +16,12 @@ public class BansheeFleetEffect implements EveryFrameScript {
     private static final float BURN_PER_BANSHEE = 2f;
     private static final float FUEL_PERCENT_PER_BANSHEE = 12f;
     private static final float[] STEALTH = {0f, 0.12f, 0.24f};
-    private static final int PHASE_NEEDED = 10;
+    private static final int OTHER_PHASE_NEEDED = 5;
     private static final float PHASE_BONUS = 0.10f;
 
     private final IntervalUtil interval = new IntervalUtil(0.2f, 0.3f);
     private int lastBanshees = -1;
-    private int lastPhase = -1;
+    private int lastOtherPhase = -1;
     private boolean cleaned = false;
 
     public BansheeFleetEffect() {
@@ -50,6 +50,9 @@ public class BansheeFleetEffect implements EveryFrameScript {
             }
             cleaned = true;
 
+            int otherPhase = phase - banshees;
+            if (otherPhase < 0) otherPhase = 0;
+
             MutableFleetStatsAPI fs = fleet.getStats();
             fs.getFuelUseNormalMult().unmodify(ID);
             fs.getFuelUseHyperMult().unmodify(ID);
@@ -58,7 +61,7 @@ public class BansheeFleetEffect implements EveryFrameScript {
             float fuelPct = banshees * FUEL_PERCENT_PER_BANSHEE;
             float mult = 1f;
             if (banshees > 0) {
-                float phaseBonus = (phase >= PHASE_NEEDED) ? PHASE_BONUS : 0f;
+                float phaseBonus = (otherPhase >= OTHER_PHASE_NEEDED) ? PHASE_BONUS : 0f;
                 mult = Math.max(0.1f, 1f - STEALTH[Math.min(banshees, 2)] - phaseBonus);
                 fs.getFleetwideMaxBurnMod().modifyFlat(ID, burn, "Deep phase travel");
                 fs.getDetectedRangeMod().modifyMult(ID, mult, "Deep phase emissions");
@@ -69,12 +72,13 @@ public class BansheeFleetEffect implements EveryFrameScript {
                 fs.getDetectedRangeMod().unmodify(ID);
             }
 
-            if (banshees != lastBanshees || phase != lastPhase) {
+            if (banshees != lastBanshees || otherPhase != lastOtherPhase) {
                 lastBanshees = banshees;
-                lastPhase = phase;
+                lastOtherPhase = otherPhase;
                 LOG.info("BANSHEE: [effect] count=" + banshees + ", burn +" + burn
                         + ", fuel +" + fuelPct + "%"
-                        + ", phase " + phase + "/" + total + ", detected range x" + mult);
+                        + ", other phase " + otherPhase + "/" + total
+                        + ", detected range x" + mult);
             }
         } catch (Throwable t) {
             LOG.error("BANSHEE: effect advance failed", t);
